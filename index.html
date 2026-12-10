@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vợt Vé — Mở bán là vợt</title>
+<meta name="description" content="Tải app Vợt Vé cho macOS.">
+<meta name="theme-color" content="#050505">
+<meta property="og:title" content="Vợt Vé — Mở bán là vợt">
+<meta property="og:description" content="Tải app Vợt Vé cho macOS.">
+<meta property="og:image" content="https://tuzkundev.github.io/vot-ve-releases/icon.png">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: #8a8a8a;
+    color: #fff;
+    font-family: "Playfair Display", "Bodoni 72", Didot, "Times New Roman", serif;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Nền poster: hai khối đen hình thang, ánh sáng trắng hắt vào giữa. Vẽ theo
+     toạ độ phần trăm (kéo giãn theo khung nhìn) để chữ HTML căn khớp khối đen. */
+  .backdrop { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  .backdrop.portrait { display: none; }
+  @media (max-aspect-ratio: 1/1) {
+    .backdrop.landscape { display: none; }
+    .backdrop.portrait { display: block; }
+  }
+
+  .cap {
+    position: fixed; left: 0; right: 0;
+    height: 21.5%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center;
+    text-transform: uppercase;
+    --rule: min(74vw, 660px);
+  }
+  .cap.top { top: 0; }
+  .cap.bottom { bottom: 0; }
+  .cap h1, .cap h2 {
+    margin: 0; font-weight: 400; line-height: 1;
+    font-size: min(7.2vh, 10.5vw); letter-spacing: .04em; white-space: nowrap;
+  }
+  .cap h2 { font-size: min(5vh, 3vw); }
+  @media (max-aspect-ratio: 1/1) {
+    .cap h2 { font-size: min(5vh, 4.6vw); }
+    .cap p { font-size: min(1.85vh, 2.6vw); }
+    .stage .row { gap: 3vw; }
+    .stage .pair { gap: 1vw; }
+    .stage .item time { font-size: min(1.9vh, 3vw); }
+    .stage .item b { font-size: min(1.7vh, 2.45vw); letter-spacing: .03em; }
+    .stage .item span { font-size: min(1.35vh, 2.1vw); letter-spacing: .06em; }
+  }
+  .cap hr { width: var(--rule); margin: min(1.9vh, 16px) 0; border: 0; border-top: 1.5px solid #fff; }
+  .cap p { margin: 0; font-size: min(1.85vh, 3.1vw); letter-spacing: .16em; line-height: 1.55; }
+  .cap svg { width: min(11vh, 96px); height: auto; display: block; }
+
+  .stage {
+    position: fixed; left: 0; right: 0; top: 21.5%; bottom: 21.5%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: min(5.2vh, 44px);
+    color: #0a0a0a;
+  }
+  /* Mốc các đêm diễn, tách cụm như poster: hàng trên gồm hai cặp (mỗi cặp một vạch
+     nối có chấm hai đầu, chữ so le), hàng dưới là hai mốc lẻ đánh dấu bằng hình thoi. */
+  .row {
+    list-style: none; margin: 0; padding: 0;
+    width: min(96vw, 1040px);
+    display: flex; justify-content: space-between; gap: min(9vw, 130px);
+    text-align: center; text-transform: uppercase;
+  }
+  .pair {
+    position: relative; flex: 1;
+    display: flex; justify-content: space-between; gap: 12px;
+    padding-bottom: min(2.6vh, 22px);
+  }
+  .pair::after {
+    content: ""; position: absolute; bottom: 0; left: 16%; right: 16%;
+    height: 6px;
+    background:
+      radial-gradient(circle at 3px 3px, #0a0a0a 2.6px, transparent 3px) left / 6px 6px no-repeat,
+      radial-gradient(circle at 3px 3px, #0a0a0a 2.6px, transparent 3px) right / 6px 6px no-repeat,
+      linear-gradient(#0a0a0a, #0a0a0a) center / calc(100% - 6px) 1.5px no-repeat;
+  }
+  .item { flex: 1; white-space: nowrap; }
+  .pair .item:nth-child(even) { transform: translateY(-5px); }
+  .pair:nth-child(even) .item:nth-child(odd) { transform: translateY(3px); }
+  .item time {
+    display: block;
+    font: 700 clamp(12px, 2.1vh, 17px)/1.1 "Helvetica Neue", Arial, sans-serif;
+    letter-spacing: .02em;
+  }
+  .item b { display: block; font-weight: 500; font-size: clamp(11px, 1.9vh, 15px); letter-spacing: .12em; margin-top: 3px; }
+  .item span { display: block; font-size: clamp(9px, 1.45vh, 11.5px); letter-spacing: .16em; font-style: italic; opacity: .78; }
+  .row.solo { justify-content: center; gap: 0; width: min(80vw, 640px); }
+  .solo .item::before {
+    content: ""; display: block; margin: 0 auto 9px;
+    width: 10px; height: 10px; border-radius: 2px; background: #0a0a0a;
+    transform: rotate(38deg);
+  }
+  .solo .item b, .solo .item span { font-style: italic; }
+  .download {
+    display: inline-flex; align-items: center; gap: 12px;
+    padding: 18px 34px;
+    border-radius: 999px;
+    background: #0a0a0a; color: #fff; text-decoration: none;
+    font: 600 18px/1 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    letter-spacing: .01em; white-space: nowrap;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, .28), 0 3px 8px rgba(0, 0, 0, .2);
+    transition: transform .18s ease, box-shadow .18s ease;
+  }
+  .download svg { width: 20px; height: 20px; margin-top: -3px; fill: currentColor; }
+  .download:hover { transform: translateY(-2px); box-shadow: 0 24px 48px rgba(0, 0, 0, .32), 0 4px 10px rgba(0, 0, 0, .22); }
+  .download:active { transform: translateY(0); }
+  .download:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+  @media (prefers-reduced-motion: reduce) { .download { transition: none; } }
+</style>
+</head>
+<body>
+
+<svg class="backdrop landscape" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+  <defs>
+    <radialGradient id="l-base" cx="50%" cy="50%" r="70%">
+      <stop offset="0" stop-color="#d9d9d9"/><stop offset=".5" stop-color="#a9a9a9"/><stop offset="1" stop-color="#666"/>
+    </radialGradient>
+    <filter id="l-wide" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="30 46"/></filter>
+    <filter id="l-soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="10 16"/></filter>
+  </defs>
+  <rect width="1000" height="1000" fill="url(#l-base)"/>
+  <polygon points="180,-40 820,-40 750,270 250,270" fill="#000" opacity=".55" filter="url(#l-wide)"/>
+  <polygon points="180,1040 820,1040 750,730 250,730" fill="#000" opacity=".55" filter="url(#l-wide)"/>
+  <polygon points="300,215 700,215 760,500 240,500" fill="#fff" opacity=".7" filter="url(#l-wide)"/>
+  <polygon points="300,785 700,785 760,500 240,500" fill="#fff" opacity=".7" filter="url(#l-wide)"/>
+  <polygon points="300,215 700,215 590,500 410,500" fill="#fff" filter="url(#l-wide)"/>
+  <polygon points="300,785 700,785 590,500 410,500" fill="#fff" filter="url(#l-wide)"/>
+  <polygon points="300,215 700,215 650,330 350,330" fill="#fff" filter="url(#l-soft)"/>
+  <polygon points="300,785 700,785 650,670 350,670" fill="#fff" filter="url(#l-soft)"/>
+  <polygon points="335,-5 665,-5 700,215 300,215" fill="#050505"/>
+  <polygon points="335,1005 665,1005 700,785 300,785" fill="#050505"/>
+</svg>
+
+<svg class="backdrop portrait" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+  <defs>
+    <radialGradient id="p-base" cx="50%" cy="50%" r="70%">
+      <stop offset="0" stop-color="#d9d9d9"/><stop offset=".5" stop-color="#a9a9a9"/><stop offset="1" stop-color="#666"/>
+    </radialGradient>
+    <filter id="p-wide" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="60 34"/></filter>
+    <filter id="p-soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="22 12"/></filter>
+  </defs>
+  <rect width="1000" height="1000" fill="url(#p-base)"/>
+  <polygon points="60,-40 940,-40 860,270 140,270" fill="#000" opacity=".55" filter="url(#p-wide)"/>
+  <polygon points="60,1040 940,1040 860,730 140,730" fill="#000" opacity=".55" filter="url(#p-wide)"/>
+  <polygon points="220,215 780,215 960,500 40,500" fill="#fff" opacity=".7" filter="url(#p-wide)"/>
+  <polygon points="220,785 780,785 960,500 40,500" fill="#fff" opacity=".7" filter="url(#p-wide)"/>
+  <polygon points="220,215 780,215 640,500 360,500" fill="#fff" filter="url(#p-wide)"/>
+  <polygon points="220,785 780,785 640,500 360,500" fill="#fff" filter="url(#p-wide)"/>
+  <polygon points="220,215 780,215 710,330 290,330" fill="#fff" filter="url(#p-soft)"/>
+  <polygon points="220,785 780,785 710,670 290,670" fill="#fff" filter="url(#p-soft)"/>
+  <polygon points="305,-5 695,-5 780,215 220,215" fill="#050505"/>
+  <polygon points="305,1005 695,1005 780,785 220,785" fill="#050505"/>
+</svg>
+
+<header class="cap top">
+  <h1>Vợt Vé</h1>
+  <hr>
+  <p>Ticketbox · CTicket Desktop<br>Mở bán là vợt · GMT+7</p>
+</header>
+
+<main class="stage">
+  <div class="row">
+    <div class="pair">
+      <div class="item"><time datetime="2012-04-14">2012.04.14</time><b>BIGBANG</b><span>TP.HCM</span></div>
+      <div class="item"><time datetime="2023-07-29">2023.07.29</time><b>BLACKPINK</b><span>Hà Nội</span></div>
+    </div>
+    <div class="pair">
+      <div class="item"><time datetime="2024-03-02">2024.03.02</time><b>Taylor Swift</b><span>Singapore</span></div>
+      <div class="item"><time datetime="2025-12-13">2025.12.13</time><b>TWICE</b><span>Bangkok</span></div>
+    </div>
+  </div>
+  <a class="download" id="download" href="https://github.com/tuzkundev/vot-ve-releases/releases/latest">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.05 12.54c-.03-2.7 2.2-3.99 2.3-4.06-1.25-1.83-3.2-2.08-3.9-2.11-1.66-.17-3.24.98-4.08.98-.84 0-2.14-.95-3.52-.93-1.81.03-3.48 1.05-4.41 2.67-1.88 3.26-.48 8.09 1.35 10.74.9 1.3 1.96 2.75 3.36 2.7 1.35-.05 1.86-.87 3.49-.87 1.63 0 2.09.87 3.52.84 1.45-.03 2.37-1.32 3.26-2.62 1.03-1.5 1.45-2.96 1.48-3.03-.03-.02-2.83-1.09-2.85-4.31zM14.37 4.6c.74-.9 1.24-2.15 1.1-3.4-1.07.04-2.36.71-3.13 1.61-.69.8-1.29 2.07-1.13 3.3 1.19.09 2.41-.61 3.16-1.51z"/></svg>
+    Download for Mac
+  </a>
+  <div class="row solo">
+    <div class="item"><time datetime="2026-10-11">2026.10.11</time><b>The Weeknd</b><span>Bangkok</span></div>
+    <div class="item"><time datetime="2027-04-24">2027.04.24</time><b>Bruno Mars</b><span>Bangkok</span></div>
+  </div>
+</main>
+
+<footer class="cap bottom">
+  <svg viewBox="-48 -20 96 40" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true">
+    <path d="M-42 -16 h84 v9 a7 7 0 0 0 0 14 v9 h-84 v-9 a7 7 0 0 0 0 -14 z"/>
+    <line x1="18" y1="-14" x2="18" y2="14" stroke-dasharray="3 3"/>
+  </svg>
+  <hr>
+  <h2>Take your ticket</h2>
+</footer>
+
+<script>
+  // Trỏ nút thẳng tới file .dmg của bản mới nhất; lỗi mạng thì giữ link trang phát hành.
+  fetch("https://api.github.com/repos/tuzkundev/vot-ve-releases/releases/latest", {
+    headers: { Accept: "application/vnd.github+json" }
+  })
+    .then(function (res) { return res.ok ? res.json() : null; })
+    .then(function (release) {
+      var dmg = release && release.assets.find(function (a) { return /\.dmg$/.test(a.name); });
+      if (!dmg) return;
+      var link = document.getElementById("download");
+      link.href = dmg.browser_download_url;
+      link.title = "Vợt Vé " + release.tag_name + " · macOS Apple Silicon";
+    })
+    .catch(function () {});
+</script>
+</body>
+</html>
