@@ -9,7 +9,7 @@ Repo này chỉ chứa bản cài đặt của app **Vợt Vé** (macOS Apple Si
 3. App chưa ký Developer ID nên lần đầu macOS sẽ chặn. Mở **System Settings → Privacy & Security**, bấm **Open Anyway**, hoặc chạy trong Terminal:
 
    ```bash
-   xattr -cr "/Applications/Vợt Vé.app"
+   xattr -cr /Applications/VotVe.app
    ```
 
 ## Cập nhật
