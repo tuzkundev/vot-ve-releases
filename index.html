@@ -22,11 +22,15 @@
     font-family: "Playfair Display", "Bodoni 72", Didot, "Times New Roman", serif;
     -webkit-font-smoothing: antialiased;
   }
-  .poster { position: relative; height: 100%; overflow: hidden; }
+  .poster { position: relative; height: 100%; z-index: 1; }
 
   /* Nền poster: hai khối đen hình thang, ánh sáng trắng hắt vào giữa. Vẽ theo
      toạ độ phần trăm (kéo giãn theo khung nhìn) để chữ HTML căn khớp khối đen. */
-  .backdrop { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  /* 1000 đơn vị đầu giữ nguyên poster, 200 cuối tan vào nền footer trước dấu sao. */
+  .backdrop {
+    position: absolute; inset: 0; width: 100%; height: 120%; display: block; pointer-events: none;
+    mask-image: linear-gradient(#000 83.333%, #000e 86%, #0008 91%, #0002 96%, transparent);
+  }
   .backdrop.portrait { display: none; }
   @media (max-aspect-ratio: 1/1) {
     .backdrop.landscape { display: none; }
@@ -147,15 +151,15 @@
 <body>
 <div class="poster">
 
-<svg class="backdrop landscape" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+<svg class="backdrop landscape" viewBox="0 0 1000 1200" preserveAspectRatio="none" aria-hidden="true">
   <defs>
-    <radialGradient id="l-base" cx="50%" cy="50%" r="70%">
+    <radialGradient id="l-base" gradientUnits="userSpaceOnUse" cx="500" cy="500" r="700">
       <stop offset="0" stop-color="#d9d9d9"/><stop offset=".5" stop-color="#a9a9a9"/><stop offset="1" stop-color="#666"/>
     </radialGradient>
     <filter id="l-wide" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="30 46"/></filter>
     <filter id="l-soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="10 16"/></filter>
   </defs>
-  <rect width="1000" height="1000" fill="url(#l-base)"/>
+  <rect width="1000" height="1200" fill="url(#l-base)"/>
   <polygon points="180,-40 820,-40 750,270 250,270" fill="#000" opacity=".55" filter="url(#l-wide)"/>
   <polygon points="180,1040 820,1040 750,730 250,730" fill="#000" opacity=".55" filter="url(#l-wide)"/>
   <polygon points="300,215 700,215 760,500 240,500" fill="#fff" opacity=".7" filter="url(#l-wide)"/>
@@ -165,18 +169,18 @@
   <polygon points="300,215 700,215 650,330 350,330" fill="#fff" filter="url(#l-soft)"/>
   <polygon points="300,785 700,785 650,670 350,670" fill="#fff" filter="url(#l-soft)"/>
   <polygon points="335,-5 665,-5 700,215 300,215" fill="#050505"/>
-  <polygon points="335,1005 665,1005 700,785 300,785" fill="#050505"/>
+  <polygon points="366,1200 634,1200 700,785 300,785" fill="#050505"/>
 </svg>
 
-<svg class="backdrop portrait" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+<svg class="backdrop portrait" viewBox="0 0 1000 1200" preserveAspectRatio="none" aria-hidden="true">
   <defs>
-    <radialGradient id="p-base" cx="50%" cy="50%" r="70%">
+    <radialGradient id="p-base" gradientUnits="userSpaceOnUse" cx="500" cy="500" r="700">
       <stop offset="0" stop-color="#d9d9d9"/><stop offset=".5" stop-color="#a9a9a9"/><stop offset="1" stop-color="#666"/>
     </radialGradient>
     <filter id="p-wide" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="60 34"/></filter>
     <filter id="p-soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="22 12"/></filter>
   </defs>
-  <rect width="1000" height="1000" fill="url(#p-base)"/>
+  <rect width="1000" height="1200" fill="url(#p-base)"/>
   <polygon points="60,-40 940,-40 860,270 140,270" fill="#000" opacity=".55" filter="url(#p-wide)"/>
   <polygon points="60,1040 940,1040 860,730 140,730" fill="#000" opacity=".55" filter="url(#p-wide)"/>
   <polygon points="220,215 780,215 960,500 40,500" fill="#fff" opacity=".7" filter="url(#p-wide)"/>
@@ -186,7 +190,7 @@
   <polygon points="220,215 780,215 710,330 290,330" fill="#fff" filter="url(#p-soft)"/>
   <polygon points="220,785 780,785 710,670 290,670" fill="#fff" filter="url(#p-soft)"/>
   <polygon points="305,-5 695,-5 780,215 220,215" fill="#050505"/>
-  <polygon points="305,1005 695,1005 780,785 220,785" fill="#050505"/>
+  <polygon points="380,1200 620,1200 780,785 220,785" fill="#050505"/>
 </svg>
 
 <header class="cap top">
