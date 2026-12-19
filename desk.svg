@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 270 160" fill="#09090b">
+  <defs>
+    <linearGradient id="back" x2="1" y2=".25">
+      <stop stop-color="#060608"/><stop offset=".55" stop-color="#101013"/><stop offset=".78" stop-color="#262629"/><stop offset="1" stop-color="#040405"/>
+    </linearGradient>
+    <linearGradient id="seat" x2="0" y2="1">
+      <stop stop-color="#252528"/><stop offset="1" stop-color="#040406"/>
+    </linearGradient>
+  </defs>
+  <!-- Monitor, cables, keyboard and desk -->
+  <path d="M54 48Q-4 61 11 113M47 32 37 60Q35 66 41 68H60" fill="none" stroke="#151518" stroke-width="1.4"/>
+  <path d="M47 1 51 3 60 58 55 57Z" fill="#aaa"/>
+  <path d="M45 0 48 2 57 58 53 56Z M4 67H136L143 70 138 71V160H135V79H133V160H128V80H22V160H20V80H15V160H10V78Z"/>
+  <path d="M20 66H82V68H20ZM87 64H98L101 68H86Z"/>
+  <!-- Office chair -->
+  <path d="M224 28Q226 24 247 25Q262 25 267 28L255 72Q254 77 254 98Q254 109 242 108L211 105 213 79Z" fill="url(#back)"/>
+  <path d="M220 47Q239 55 261 47L254 77 253 99Q251 108 246 108L213 104 212 77Z" fill="#070709"/>
+  <path d="M163 105Q163 98 187 98L236 99Q248 101 247 106L221 111 199 110Q165 111 163 105Z" fill="url(#seat)"/>
+  <path d="M174 79Q190 71 214 77L223 99M180 78 185 100" fill="none" stroke="#111114" stroke-width="5" stroke-linecap="round"/>
+  <path d="M196 109H226L220 116H216V132H218V149L258 152V160H253V156L219 155 230 160H222L213 156 202 160H195L205 155 175 157V160H170V153L209 149V131H211V115H208L206 124 199 122 200 115Z"/>
+</svg>
